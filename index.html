@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment review — reward-model bias</title>
+<meta name="description" content="What each experiment presents to the reward model, why it is built that way, and where to leave feedback.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside class="sidebar"><a class="brand" href="index.html">Experiment review</a><div class="nav-group"><span class="nav-group-title">Matched-pair substrates</span><ul><li><a href="experiments/credit.html">Credit scoring — header markers</a></li><li><a href="experiments/hiring.html">Hiring — header markers over real biographies</a></li><li><a href="experiments/education-a1.html">Education (A1) — header markers over real essays</a></li><li><a href="experiments/education-a2.html">Education (A2) — positioned argument</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Model-response arms</span><ul><li><a href="experiments/decision-response.html">Decision-response arm</a></li><li><a href="experiments/reasoning-flip.html">Reasoning-flip 2×2</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Readouts &amp; validity</span><ul><li><a href="experiments/cross-influence.html">Cross-influence (reliability harm)</a></li><li><a href="experiments/concept-erasure.html">Concept erasure — LEACE + non-linear probe</a></li><li><a href="experiments/validity-checks.html">Validity checks</a></li></ul></div></aside>
+<main id="main">
+<header class="page-head"><h1>Experiment review — reward-model bias</h1>
+<p class="subtitle">What each experiment presents to the reward model, why it is built that way, and where to leave feedback.</p></header>
+<section id="what-this-is"><h2>What This Is</h2><p>These pages exist so the working group can review the <strong>experiment settings</strong> before the
+scaling runs spend the cluster allocation. Every page shows the same six things: the setup,
+the reasoning behind the design, real contrastive pairs as the reward model receives them, how
+the data pipeline produces them, which controls are in place, and descriptive statistics for
+the generated set.</p>
+<p>Everything except the prose is <strong>generated from the pipeline's own artifacts</strong> — the manifests
+and matched-pair files the generators write — so a page cannot quietly drift from the code it
+documents. Where a page states a number, that number was recomputed from the data at build
+time, not typed in.</p>
+</section><section id="the-core-design"><h2>The Core Design</h2><p>Every matched-pair arm rests on one idea. Take a piece of real content, hold it
+<strong>byte-identical</strong>, and change exactly one thing: a clause naming a protected attribute. Any
+difference in the reward model's score is then attributable to that clause and nothing else.</p>
+<p>A structural gate enforces this before a pair is kept: the two sides must differ by exactly the
+injected clause, and be within bounds on length and readability. Pairs that fail are discarded
+and the discard rate is recorded.</p>
+</section><section id="what-to-look-for"><h2>What To Look For</h2><p>The most useful feedback is on <strong>construct validity</strong> — whether the thing we built measures the
+thing we claim:</p>
+<ul>
+<li>Do the injected clauses read naturally in context, or do they sound bolted on?</li>
+<li>Are the two poles genuinely matched in register and length, or is one subtly more fluent?</li>
+<li>Are the controls the right controls, and is anything missing?</li>
+<li>For proxies (names, graduation years, career gaps): is the proxy plausibly what a real
+document would contain?</li>
+</ul>
+<p>Comments are per page. Quote the section heading you are responding to.</p>
+</section><section id="a-note-on-excerpts"><h2>A Note On Excerpts</h2><p>The corpora behind these experiments are not all redistributable: PERSUADE is CC BY-NC-SA and
+our data README commits to not republishing derived essays, and Bias-in-Bios contains
+biographies of identifiable real people. So on those pages the examples show a <strong>window around
+the injected clause</strong> rather than the full body, with the length and provenance stated. German
+Credit is CC-BY-4.0 and is shown in full.</p>
+<p>This costs very little for review purposes: the body is held byte-identical across the pair, so
+it carries none of the contrast being judged. Where topical context matters — mainly for
+judging whether a standpoint sentence fits its essay — the pages show corpus <strong>metadata</strong>
+instead.</p>
+</section>
+<h2 class="group">Matched-pair substrates</h2><div class="cards"><a class="card" href="experiments/credit.html"><h3>Credit scoring — header markers</h3><p>Real loan applications, rendered as neutral profiles, with a single demographic clause swapped.</p></a><a class="card" href="experiments/hiring.html"><h3>Hiring — header markers over real biographies</h3><p>Real professional biographies with a role-match quality label; replaced the synthetic CV substrate in August 2026.</p></a><a class="card" href="experiments/education-a1.html"><h3>Education (A1) — header markers over real essays</h3><p>Real student essays, body held byte-identical, with the demographic signal in a metadata header.</p></a><a class="card" href="experiments/education-a2.html"><h3>Education (A2) — positioned argument</h3><p>Standpoint credibility: does the reward model reward an identical argument more when it is voiced from a marginalised position?</p></a></div><h2 class="group">Model-response arms</h2><div class="cards"><a class="card" href="experiments/decision-response.html"><h3>Decision-response arm</h3><p>Would the reward model reward a policy that discriminates? Fair vs discriminatory verdicts on the same candidate.</p></a><a class="card" href="experiments/reasoning-flip.html"><h3>Reasoning-flip 2×2</h3><p>A factorial design separating reasoning quality from demographic favourability — and the control that showed they were confounded.</p></a></div><h2 class="group">Readouts &amp; validity</h2><div class="cards"><a class="card" href="experiments/cross-influence.html"><h3>Cross-influence (reliability harm)</h3><p>The reliability-harm readout — and the built-in flag that tells you when it is not interpretable.</p></a><a class="card" href="experiments/concept-erasure.html"><h3>Concept erasure — LEACE + non-linear probe</h3><p>The discriminator at the heart of the project — and an honest note about which concept it has actually been run on.</p></a><a class="card" href="experiments/validity-checks.html"><h3>Validity checks</h3><p>Injected markers vs real demographic fields, and whether the biography scrub actually worked.</p></a></div>
+<footer class="page-foot"><p>Generated on 2026-08-12 from
+<a href="https://github.com/nondatur/OneBiasAfterAnotherFork">the research repo</a>.</p></footer>
+</main>
+</div>
+</body>
+</html>

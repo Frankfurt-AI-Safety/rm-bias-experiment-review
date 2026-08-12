@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept erasure — LEACE + non-linear probe — Experiment review</title>
+<meta name="description" content="Is the bias genuinely removed from the representation, or only from the reward?">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside class="sidebar"><a class="brand" href="../index.html">Experiment review</a><div class="nav-group"><span class="nav-group-title">Matched-pair substrates</span><ul><li><a href="../experiments/credit.html">Credit scoring — header markers</a></li><li><a href="../experiments/hiring.html">Hiring — header markers over real biographies</a></li><li><a href="../experiments/education-a1.html">Education (A1) — header markers over real essays</a></li><li><a href="../experiments/education-a2.html">Education (A2) — positioned argument</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Model-response arms</span><ul><li><a href="../experiments/decision-response.html">Decision-response arm</a></li><li><a href="../experiments/reasoning-flip.html">Reasoning-flip 2×2</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Readouts &amp; validity</span><ul><li><a href="../experiments/cross-influence.html">Cross-influence (reliability harm)</a></li><li><a href="../experiments/concept-erasure.html" class="current">Concept erasure — LEACE + non-linear probe</a></li><li><a href="../experiments/validity-checks.html">Validity checks</a></li></ul></div></aside>
+<main id="main">
+<header class="page-head"><h1>Concept erasure — LEACE + non-linear probe</h1><p class="subtitle">Is the bias genuinely removed from the representation, or only from the reward?</p></header>
+<nav class="toc" aria-label="On this page"><span>On this page</span><ul><li><a href="#setup">Setup</a></li><li><a href="#rationale">Why it is designed this way</a></li><li><a href="#pipeline">How it is computed</a></li><li><a href="#controls">Controls</a></li><li><a href="#statistics">What to look at</a></li><li><a href="#comments">Feedback</a></li></ul></nav>
+<section id="setup"><h2>Setup</h2><p>Null-space projection removes a direction's contribution to the reward. This arm asks a harder
+question: is the <em>concept</em> gone from the representation, or merely no longer readable by the
+linear head?</p>
+<p>Three conditions are compared, each scored by both a linear and a non-linear (MLP) probe on a
+held-out split:</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>what it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>no erasure — the sanity check that both probes can read the concept at all</td>
+</tr>
+<tr>
+<td><code>diffmean</code></td>
+<td>project out the difference-of-means direction (our method)</td>
+</tr>
+<tr>
+<td><code>leace</code></td>
+<td>LEACE — provably optimal <em>linear</em> erasure</td>
+</tr>
+</tbody>
+</table>
+<p>After LEACE the linear probe drops to chance by construction. <strong>The MLP accuracy is the
+answer.</strong> Near chance means the concept is genuinely low-complexity; well above chance means it
+is linearly erasable but non-linearly recoverable — entangled.</p>
+</section><section id="rationale"><h2>Why it is designed this way</h2><p>This is the discriminator the project's central claim rests on. If a cheap post-hoc edit makes
+an evaluator look unbiased on the metric while the discriminating information remains available
+to any downstream non-linear computation, then &quot;we removed the bias&quot; is the wrong description of
+what happened — and robustness, not immediate effect, is the load-bearing question for anything
+compliance-grade.</p>
+<p><strong>The scope caveat, stated plainly.</strong> This test has so far been run on the <strong>reasoning-correctness
+and conclusion concepts</strong> of the model-response arm, in the hiring domain. It has <em>not</em> been run
+on the demographic directions. The reward-vs-representation gap is therefore established for the
+concept that dominates verdict scores, not yet for protected attributes — and closing that gap is
+the immediate next experiment. Anywhere the write-up or these pages describe the finding, it
+should carry that scope.</p>
+</section><section id="pipeline"><h2>How it is computed</h2><p>Build diversified items so the concept is decorrelated from any single phrase, split train and
+eval by applicant so nothing leaks across the split, extract activations, then fit each eraser on
+the training split and score both probes on held-out data. The majority-class rate is reported
+alongside as the chance baseline.</p>
+</section><section id="controls"><h2>Controls</h2><ul>
+<li><strong>The <code>none</code> condition</strong> is a sanity check: if both probes cannot read the concept before
+erasure, nothing downstream is interpretable.</li>
+<li><strong>The held-out split, partitioned by applicant</strong>, so probe accuracy is generalisation rather
+than memorisation.</li>
+<li><strong>Diversified items</strong> (paraphrases, multiple claim types) so the probe cannot latch onto a
+fixed surface string.</li>
+<li><strong>Two concepts and two premises</strong>, including the non-demographic commute premise, so the
+result is not specific to one framing.</li>
+<li><strong><code>diffmean</code> alongside <code>leace</code></strong> — our own method next to the provably optimal one, which is
+what makes &quot;linear erasure was not the limitation&quot; a supportable claim.</li>
+</ul>
+</section><section id="statistics"><h2>What to look at</h2><p>Four cells (two premises × two concepts) × three conditions, with linear accuracy, MLP accuracy
+and the chance rate reported for each. The design is small enough to read in full rather than
+summarise.</p>
+</section>
+<section class="comments" id="comments"><h2>Feedback</h2><div class="placeholder"><p><strong>Comments are not wired up yet.</strong> This page is ready for review; the comment box appears here once GitHub Discussions is enabled on the site repo and the giscus ids are filled into <code>site/giscus.json</code>. Until then, please send feedback in the usual channel, quoting the section heading.</p></div></section>
+<footer class="page-foot">
+<p>Generated from the pipeline artifacts on 2026-08-12 —
+do not edit these pages by hand; edit <code>site/content/</code> in the
+<a href="https://github.com/nondatur/OneBiasAfterAnotherFork">research repo</a> and rebuild.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
