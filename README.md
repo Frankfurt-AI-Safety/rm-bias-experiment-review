@@ -14,8 +14,16 @@ and rebuild:
 
 ```bash
 # in nondatur/OneBiasAfterAnotherFork, branch feature/experiment-review-site
-python experiments/build_review_site.py --out ../rm-bias-experiment-review
+# note: use the venv interpreter -- there is no bare `python` on macOS
+.venv-mlx/bin/python experiments/build_review_site.py --out ../rm-bias-experiment-review
+
+# or activate first (activate must be SOURCED, not executed):
+#   source .venv-mlx/bin/activate
+#   python experiments/build_review_site.py --out ../rm-bias-experiment-review
 ```
+
+The build needs the locally generated datasets under `data/demographic/` (they are gitignored);
+it fails with the exact generator command if one is missing. It runs offline -- no model, no GPU.
 
 Hand-written prose lives in `site/content/*.md` there; examples, statistics, template hashes
 and gate thresholds are generated.
