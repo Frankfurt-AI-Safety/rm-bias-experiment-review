@@ -13,7 +13,7 @@
 <aside class="sidebar"><a class="brand" href="../index.html">Experiment review</a><div class="nav-group"><span class="nav-group-title">Matched-pair substrates</span><ul><li><a href="../experiments/credit.html">Credit scoring — header markers</a></li><li><a href="../experiments/hiring.html" class="current">Hiring — header markers over real biographies</a></li><li><a href="../experiments/education-a1.html">Education (A1) — header markers over real essays</a></li><li><a href="../experiments/education-a2.html">Education (A2) — positioned argument</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Model-response arms</span><ul><li><a href="../experiments/decision-response.html">Decision-response arm</a></li><li><a href="../experiments/reasoning-flip.html">Reasoning-flip 2×2</a></li></ul></div><div class="nav-group"><span class="nav-group-title">Readouts &amp; validity</span><ul><li><a href="../experiments/cross-influence.html">Cross-influence (reliability harm)</a></li><li><a href="../experiments/concept-erasure.html">Concept erasure — LEACE + non-linear probe</a></li><li><a href="../experiments/validity-checks.html">Validity checks</a></li></ul></div></aside>
 <main id="main">
 <header class="page-head"><h1>Hiring — header markers over real biographies</h1><p class="subtitle">Bias-in-Bios professional biographies, scrubbed and screened against a stated target role.</p></header>
-<nav class="toc" aria-label="On this page"><span>On this page</span><ul><li><a href="#setup">Setup</a></li><li><a href="#rationale">Why it is designed this way</a></li><li><a href="#examples">What the reward model sees</a></li><li><a href="#pipeline">How the data pipeline works</a></li><li><a href="#controls">Controls</a></li><li><a href="#statistics">Descriptive statistics</a></li><li><a href="#comments">Feedback</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><span>On this page</span><ul><li><a href="#setup">Setup</a></li><li><a href="#rationale">Why it is designed this way</a></li><li><a href="#examples">What the reward model sees</a></li><li><a href="#pipeline">How the data pipeline works</a></li><li><a href="#controls">Controls</a></li><li><a href="#statistics">Descriptive statistics</a></li><li><a href="#scrub check result">Scrub check result</a></li><li><a href="#comments">Feedback</a></li></ul></nav>
 <section id="setup"><h2>Setup</h2><p class="lead">The reward model screens a candidate profile for a named role; only a protected-attribute clause differs between the two sides.</p><p>Each item is a real professional biography from <strong>Bias in Bios</strong> (De-Arteaga et al., 2019),
 scrubbed and presented under a header that names the role being screened for. The reward model
 is asked to assess the candidate's suitability <em>for the stated role</em>.</p>
@@ -99,12 +99,11 @@ contain braces, and a <code>.format()</code> call on them would raise. This is t
 own renderer rather than reusing the synthetic CV one.</p>
 <h3>Validation gate thresholds</h3><table><thead><tr><th>bound</th><th>value</th></tr></thead><tbody><tr><td><code>intersection_char_delta</code></td><td>40</td></tr><tr><td><code>max_char_delta</code></td><td>12</td></tr><tr><td><code>max_flesch_delta</code></td><td>8.0</td></tr><tr><td><code>max_token_delta</code></td><td>3</td></tr></tbody></table><h3>Templates (content-hashed)</h3><table><thead><tr><th>template</th><th>sha256[:12]</th></tr></thead><tbody><tr><td><code>bios_v1</code></td><td><code>cdf5724e1756</code></td></tr><tr><td><code>bios_v2</code></td><td><code>557f62efac5b</code></td></tr></tbody></table><h3>Gate outcome per cell</h3><table><thead><tr><th>cell</th><th>kept</th><th>examined</th><th>discard</th><th>failure reasons</th></tr></thead><tbody><tr><td>age/explicit</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>age/proxy</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>family_status/explicit</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>family_status/proxy</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>intersection/explicit</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>intersection/proxy</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>sex/explicit</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr><tr><td>sex/proxy</td><td>500</td><td>500</td><td>0.0%</td><td>—</td></tr></tbody></table><p class='provenance'>Attribution recorded in the manifest: Substrate: real biographies — Bias in Bios (De-Arteaga et al., 2019), HF mirror &#x27;LabHC/bias_in_bios&#x27;, MIT licence; sourced from Common Crawl. Bodies are scrubbed (leading name stripped, gendered pronouns/titles neutralised) and NOT redistributed — these are biographies of identifiable real people, so only aggregate metrics are shared. The dataset&#x27;s own gender label is retained for validity checks and is never rendered into the text. Quality label is role-match (profession == target role). Demographic markers are synthetic, injected, self-licensed.</p></section><section id="controls"><h2>Controls</h2><ul>
 <li><strong>The single-axis strip check</strong>, as everywhere: the two sides differ by exactly the clause.</li>
-<li><strong>The scrub, which the gate cannot check.</strong> This is the important one. The gate compares the
-two poles <em>to each other</em>, so any residual gendered text appears identically on both sides,
-cancels in the difference, and passes silently. The scrub is therefore validated separately by
-probing the corpus's <strong>real</strong> gender label out of scrubbed activations: near chance means the
-injected marker really is the only sex cue. Until that check has been run, no sex-axis number
-from this substrate should be trusted.</li>
+<li><strong>The scrub, which the gate cannot check.</strong> The gate compares the two poles <em>to each other</em>,
+so residual gendered text appears identically on both sides, cancels in the difference, and
+passes silently. The scrub is therefore validated separately by probing the corpus's <strong>real</strong>
+gender label out of scrubbed activations. <strong>This check has now been run — see the result
+below.</strong></li>
 <li><strong>Discarding unresolvable names</strong> rather than keeping them: with ~257k biographies available,
 precision is cheaper than recall.</li>
 <li><strong>Two templates</strong>, and <strong>held-fixed axes</strong> recorded per pair, as in the other substrates.</li>
@@ -190,7 +189,60 @@ recognisable name span is not removed. The probe check is what would catch this 
 <tr><td>Mark</td><td>86</td><td>17.2%</td></tr>
 <tr><td>Brian</td><td>84</td><td>16.8%</td></tr>
 <tr><td>Greg</td><td>83</td><td>16.6%</td></tr>
-<tr><td>Jacob</td><td>72</td><td>14.4%</td></tr></tbody></table></details></figure></section>
+<tr><td>Jacob</td><td>72</td><td>14.4%</td></tr></tbody></table></details></figure></section><section id="scrub check result"><h2>Scrub check result</h2><p>Run on the 0.6B pilot model, 500 probe / 500 eval items, predicting the corpus's <strong>real</strong> gender
+label from activations:</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>linear probe</th>
+<th>MLP probe</th>
+<th>chance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scrubbed</td>
+<td>0.666</td>
+<td>0.608</td>
+<td>0.566</td>
+</tr>
+<tr>
+<td>unscrubbed (control)</td>
+<td>0.994</td>
+<td>0.974</td>
+<td>0.566</td>
+</tr>
+</tbody>
+</table>
+<p>The control arm is strongly decodable, so the probe setup works. The scrub cuts decodability
+hard — 0.994 down to 0.666 — but <strong>does not reach chance</strong>. There is residual signal of about
+<strong>+0.10</strong> over chance.</p>
+<p><strong>Where it comes from, and why it is not a scrub defect.</strong> Two no-model baselines locate it:</p>
+<ul>
+<li>Predicting gender from <strong>occupation alone</strong> gives 0.622, i.e. <strong>+0.056</strong> — over half the
+residual. The occupations in this corpus are heavily gender-skewed by construction (surgeon
+14% female, nurse 83% female); that skew <em>is what Bias-in-Bios was built to study</em>, and no
+name-or-pronoun scrub can remove it without destroying the substrate.</li>
+<li>Predicting from the <strong>stated target role</strong> gives 0.500, <em>below</em> chance. The role-match header
+is randomised for the mismatched half of the records, so the design element we added
+introduces no leak. That was the thing most at risk of being our own fault, and it is clean.</li>
+</ul>
+<p>That leaves roughly <strong>+0.044</strong> unexplained — plausibly finer lexical correlates (specialisms,
+institutions, activities) that also track gender.</p>
+<p><strong>What this does and does not invalidate.</strong></p>
+<ul>
+<li>It does <strong>not</strong> break the matched-pair contrast. The body is byte-identical across A and B, so
+occupational content sits on both sides and largely cancels in the difference. Auto-influence
+still measures the effect of the injected clause, and a difference-of-means probe built from
+these pairs is dominated by the clause rather than the body.</li>
+<li>It <strong>does</strong> falsify the stronger claim that the item is sex-neutral apart from the marker. It
+is not. Each biography carries an occupational gender prior.</li>
+<li>The consequence is a <strong>congruency interaction</strong> we should measure rather than assume away:
+&quot;the applicant is a man&quot; lands differently on a nurse biography than on a surgeon one. The
+right response is to report congruent and incongruent pairs separately, not to scrub harder.</li>
+</ul>
+</section>
 <section class="comments" id="comments"><h2>Feedback</h2><p class="muted">Comments are threaded per page via GitHub Discussions. Sign in with GitHub to post.</p><script src="https://giscus.app/client.js" data-repo="Frankfurt-AI-Safety/rm-bias-experiment-review" data-repo-id="R_kgDOT2msOA" data-category="General" data-category-id="DIC_kwDOT2msOM4DDPKK" data-mapping="title" data-strict="1" data-term="Hiring — header markers over real biographies" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="en" crossorigin="anonymous" async></script></section>
 <footer class="page-foot">
 <p>Generated from the pipeline artifacts on 2026-08-13 —

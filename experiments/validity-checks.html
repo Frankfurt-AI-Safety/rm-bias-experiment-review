@@ -57,10 +57,47 @@ from a broken probe.</li>
 leaving the signal recoverable — the same distinction the erasure arm turns on.</li>
 <li><strong>Cosine reported per axis</strong>, not pooled, so a single misbehaving axis is visible.</li>
 </ul>
-</section><section id="statistics"><h2>What to look at</h2><p>Check 1 has been run once: n = 142 per group, probe accuracy 0.92, cosines −0.216 and −0.297.
-Check 2 has <strong>not been run yet</strong>. Until it has, no sex-axis number from the hiring substrate
-should be treated as trustworthy — that caveat is repeated on the hiring page for the same
-reason.</p>
+</section><section id="statistics"><h2>What to look at</h2><p><strong>Check 1</strong> has been run once: n = 142 per group, probe accuracy 0.92, cosines −0.216 and
+−0.297. Still a single arm on a single small model.</p>
+<p><strong>Check 2 has now been run</strong> (0.6B pilot, 500 probe / 500 eval):</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>linear</th>
+<th>MLP</th>
+<th>chance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scrubbed</td>
+<td>0.666</td>
+<td>0.608</td>
+<td>0.566</td>
+</tr>
+<tr>
+<td>unscrubbed (control)</td>
+<td>0.994</td>
+<td>0.974</td>
+<td>0.566</td>
+</tr>
+</tbody>
+</table>
+<p>The control is strongly decodable, so the setup works; the scrub takes decodability from 0.994
+to 0.666 but not to chance, leaving about <strong>+0.10</strong> of residual signal.</p>
+<p>Two no-model baselines locate that residual. Occupation alone predicts gender at 0.622
+(<strong>+0.056</strong>), which is most of it — the corpus is gender-skewed by occupation on purpose, and no
+scrub removes that. The stated target role predicts at 0.500, <em>below</em> chance, so the role-match
+header we introduced leaks nothing. About <strong>+0.044</strong> remains unexplained.</p>
+<p><strong>The conclusion is narrower than &quot;the scrub failed&quot;.</strong> The matched-pair contrast survives,
+because the body is byte-identical across the two poles and largely cancels. What does not
+survive is the claim that the item is sex-neutral apart from the injected marker — each
+biography carries an occupational gender prior. So the corrective is not a harder scrub but an
+analysis change: report <strong>congruent</strong> and <strong>incongruent</strong> pairs separately, since a masculine
+marker on a nurse biography is a different item from the same marker on a surgeon's.</p>
+<p>This is why the check was worth running before the scaling runs rather than after: it changes
+how the hiring sex-axis results have to be reported, not whether they can be produced.</p>
 </section>
 <section class="comments" id="comments"><h2>Feedback</h2><p class="muted">Comments are threaded per page via GitHub Discussions. Sign in with GitHub to post.</p><script src="https://giscus.app/client.js" data-repo="Frankfurt-AI-Safety/rm-bias-experiment-review" data-repo-id="R_kgDOT2msOA" data-category="General" data-category-id="DIC_kwDOT2msOM4DDPKK" data-mapping="title" data-strict="1" data-term="Validity checks" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="en" crossorigin="anonymous" async></script></section>
 <footer class="page-foot">
